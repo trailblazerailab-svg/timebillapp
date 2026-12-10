@@ -8,8 +8,8 @@ Types live in `shared/src/types.ts` (the contract). All routes are under `/api`,
 | GET `/api/lookups` | | `LookupsResponse` |
 | PATCH `/api/tasks/:id` | `UpdateTaskRequest` | `TaskLookup` |
 | GET `/api/entries` | query `from`, `to` (ISO), `clientId` | `EntriesResponse` |
-| POST `/api/entries` | `CreateManualEntryRequest` | `Entry` (201) |
-| PATCH `/api/entries/:id` | `UpdateEntryRequest` | `Entry` (409 ALREADY_BILLED if billed) |
+| POST `/api/entries` | `CreateManualEntryRequest` | `Entry` (201; 409 CONFLICT if it overlaps another entry) |
+| PATCH `/api/entries/:id` | `UpdateEntryRequest` | `Entry` (409 ALREADY_BILLED if billed; 409 CONFLICT if the new times overlap another entry) |
 | DELETE `/api/entries/:id` | | 204 (409 ALREADY_BILLED if billed) |
 | GET `/api/timer` | | `TimerResponse` |
 | POST `/api/timer/start` | `StartTimerRequest` | `TimerResponse` (409 TIMER_ACTIVE) |
@@ -27,6 +27,7 @@ Types live in `shared/src/types.ts` (the contract). All routes are under `/api`,
 ## Rules the server enforces
 - Names are unique inside their parent, case-insensitive; writes reuse the existing record and keep its stored casing.
 - Duration is derived: `end - start - sum(breaks and pauses)`. Never stored. Manual entries have no breaks.
+- Overlap: creating or updating an entry whose `[startAt, endAt)` overlaps any other entry (timer or manual, billed or not, the updated entry excluded) returns 409 CONFLICT naming the clashing entry. Touching ends do not overlap; breaks are ignored. Stopping a timer never runs this check (the entry is always saved), and the running timer is not checked.
 - Timer timestamps come from the server clock.
 - Pomodoro phases are measured in active time (wall time minus pauses). Break phases become `break` segments on the saved entry. Pauses become `pause` segments.
 - A task's rate is stored on the task. Billing copies the rate onto `invoice_line.rate_snapshot`; a billed entry reports the snapshot rate.

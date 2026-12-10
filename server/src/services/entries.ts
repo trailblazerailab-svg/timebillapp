@@ -161,9 +161,26 @@ function checkRange(startAt: string, endAt: string) {
   }
 }
 
+const hhmm = (iso: string) => new Date(iso).toISOString().slice(11, 16);
+
+/** Rejects [startAt, endAt) if it overlaps any other entry (touching ends are fine). */
+function assertNoOverlap(db: Db, startAt: string, endAt: string, excludeId: number | null): void {
+  const s = new Date(startAt).toISOString();
+  const e = new Date(endAt).toISOString();
+  const clash = loadEntryRows(db).find((r) => r.entry.id !== excludeId && r.entry.startAt < e && r.entry.endAt > s);
+  if (clash) {
+    const c = clash.entry;
+    throw new AppError(
+      'CONFLICT',
+      `Overlaps entry #${c.id} (${c.client} / ${c.project} / ${c.task}, ${hhmm(c.startAt)}-${hhmm(c.endAt)} UTC on ${c.startAt.slice(0, 10)})`,
+    );
+  }
+}
+
 export function createManualEntry(db: Db, req: CreateManualEntryRequest, now: Date): Entry {
   checkRange(req.startAt, req.endAt);
   return tx(db, () => {
+    assertNoOverlap(db, req.startAt, req.endAt, null);
     const task = resolveTask(db, req);
     const id = insertEntry(db, {
       taskId: task.id,
@@ -183,6 +200,7 @@ export function updateEntry(db: Db, id: number, req: UpdateEntryRequest): Entry 
     const startAt = req.startAt ?? cur.startAt;
     const endAt = req.endAt ?? cur.endAt;
     checkRange(startAt, endAt);
+    assertNoOverlap(db, startAt, endAt, id);
     const task = resolveTask(
       db,
       {

@@ -19,4 +19,12 @@ describe('routing', () => {
     expect(await screen.findByRole('button', { name: 'Save entry' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Start timer' })).not.toBeInTheDocument();
   });
+  it('offers a backup download link with an explanation', () => {
+    installFetch({ 'GET /api/timer': { timer: null } });
+    render(<App />);
+    const link = screen.getByRole('link', { name: 'Download backup' });
+    expect(link).toHaveAttribute('href', '/api/export/db');
+    expect(link).toHaveAttribute('download');
+    expect(screen.getByText(/copy of your whole TimeBill database/)).toBeInTheDocument();
+  });
 });

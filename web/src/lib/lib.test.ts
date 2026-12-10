@@ -29,9 +29,29 @@ describe('period navigation', () => {
     expect(shiftAnchor('week', '2026-12-11', -1)).toBe('2026-12-04');
     expect(shiftAnchor('week', '2026-12-28', 1)).toBe('2027-01-04');
   });
-  it('moves months and lands on the 1st', () => {
-    expect(shiftAnchor('month', '2026-12-11', 1)).toBe('2027-01-01');
-    expect(shiftAnchor('month', '2026-03-31', -1)).toBe('2026-02-01');
+  it('moves months keeping the day-of-month, clamped to the month length', () => {
+    const today = '2026-12-11';
+    expect(shiftAnchor('month', '2026-12-11', -1, today)).toBe('2026-11-11');
+    expect(shiftAnchor('month', '2026-03-31', -1, today)).toBe('2026-02-28');
+    expect(shiftAnchor('month', '2028-03-31', -1, '2028-12-01')).toBe('2028-02-29');
+    expect(shiftAnchor('month', '2026-01-31', 1, today)).toBe('2026-02-28');
+    expect(shiftAnchor('month', '2026-12-31', 1, today)).toBe('2027-01-31');
+    expect(shiftAnchor('month', '2026-01-15', -1, today)).toBe('2025-12-15');
+  });
+  it('returns today when paging lands in the current month', () => {
+    const today = '2026-12-11';
+    expect(shiftAnchor('month', '2026-11-30', 1, today)).toBe(today);
+    expect(shiftAnchor('month', '2027-01-11', -1, today)).toBe(today);
+  });
+  it('Weekly after paging months shows the week of the same day, or of today in the current month', () => {
+    const today = '2026-12-11';
+    let anchor = shiftAnchor('month', today, -1, today); // 11 Nov
+    anchor = shiftAnchor('month', anchor, -1, today);    // 11 Oct
+    expect(anchor).toBe('2026-10-11');                   // a Sunday: the week Mon 5 - Sun 11 Oct
+    expect(shiftAnchor('week', anchor, 0, today)).toBe(anchor);
+    anchor = shiftAnchor('month', anchor, 1, today);
+    anchor = shiftAnchor('month', anchor, 1, today);
+    expect(anchor).toBe(today);
   });
   it('round trips ymd', () => {
     expect(formatYmd(parseYmd('2026-02-09'))).toBe('2026-02-09');

@@ -74,20 +74,20 @@ describe('reports', () => {
   });
   it('groups by local date of the entry start in the given timezone', async () => {
     // New York is UTC-5 in December
-    await addEntry(c, '2026-12-07T04:30:00Z', '2026-12-07T05:30:00Z'); // Sun 6 Dec 23:30 local: previous week
+    await addEntry(c, '2026-12-07T04:30:00Z', '2026-12-07T05:00:00Z'); // Sun 6 Dec 23:30 local: previous week
     await addEntry(c, '2026-12-07T05:00:00Z', '2026-12-07T06:00:00Z'); // Mon 7 Dec 00:00 local: this week
-    await addEntry(c, '2026-12-14T04:59:00Z', '2026-12-14T06:00:00Z'); // Sun 13 Dec 23:59 local: this week
+    await addEntry(c, '2026-12-14T04:59:00Z', '2026-12-14T05:00:00Z'); // Sun 13 Dec 23:59 local: this week
     await addEntry(c, '2026-12-14T05:00:00Z', '2026-12-14T06:00:00Z'); // Mon 14 Dec 00:00 local: next week
     const ny = (await c.req('GET', '/api/reports' + q({ period: 'week', date: '2026-12-09', tz: 'America/New_York' }))).body;
-    expect(ny.totals.minutes).toBe(60 + 61);
+    expect(ny.totals.minutes).toBe(60 + 1);
     const utc = (await c.req('GET', '/api/reports' + q({ period: 'week', date: '2026-12-09', tz: 'UTC' }))).body;
-    expect(utc.totals.minutes).toBe(60 + 60); // Dec 7 04:30, 05:00 in; Dec 14 out
+    expect(utc.totals.minutes).toBe(30 + 60); // Dec 7 04:30, 05:00 in; Dec 14 out
     // month boundary: Dec 1 04:30Z is still Nov 30 in New York
     await addEntry(c, '2026-12-01T04:30:00Z', '2026-12-01T05:30:00Z', { task: 'Late' });
     const decNy = (await c.req('GET', '/api/reports' + q({ period: 'month', date: '2026-12-15', tz: 'America/New_York' }))).body;
     const novNy = (await c.req('GET', '/api/reports' + q({ period: 'month', date: '2026-11-15', tz: 'America/New_York' }))).body;
     expect(novNy.totals.minutes).toBe(60);
-    expect(decNy.totals.minutes).toBe(60 + 60 + 61 + 60); // the Dec 1 04:30Z entry belongs to November locally
+    expect(decNy.totals.minutes).toBe(30 + 60 + 1 + 60); // the Dec 1 04:30Z entry belongs to November locally
   });
   it('validates the query', async () => {
     expect((await c.req('GET', '/api/reports?period=year&date=2026-12-09&tz=UTC')).status).toBe(400);

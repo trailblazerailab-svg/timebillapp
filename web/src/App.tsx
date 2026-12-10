@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { api } from './api';
 import { AppProvider } from './AppContext';
 import { EntriesScreen } from './screens/EntriesScreen';
 import { InvoiceDetailScreen, InvoicesScreen } from './screens/InvoicesScreen';
@@ -55,6 +56,10 @@ export function App() {
         {route.name === 'invoices' && <InvoicesScreen />}
         {route.name === 'invoice' && <InvoiceDetailScreen id={route.id} />}
       </main>
+      <footer className="app-footer no-print">
+        <a className="btn btn-small" href={api.exportDbUrl} download>Download backup</a>
+        <p className="muted small">Saves a copy of your whole TimeBill database (SQLite file). Keep it somewhere safe.</p>
+      </footer>
     </AppProvider>
   );
 }

@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Entry } from '@timebill/shared';
 import { api, errorMessage } from '../api';
 import { useApp } from '../AppContext';
 import { Banner, Loading } from '../components/Banner';
 import { Dialog } from '../components/Dialog';
 import { EntryForm } from '../components/EntryForm';
+import { DEFAULT_ENTRY_RANGE, ENTRY_RANGES, emptyRangeText, rangeFrom, type EntryRange } from '../lib/entryRange';
 import { formatDateShort, formatHours, formatMoney, isoToDateInput, isoToTimeInput } from '../lib/format';
 
-const RECENT_DAYS = 60;
+const PAGE_SIZE = 100;
 
 export function EntriesScreen() {
   const { currencySymbol, refreshLookups } = useApp();
@@ -16,19 +17,25 @@ export function EntriesScreen() {
   const [editing, setEditing] = useState<Entry | null>(null);
   const [deleting, setDeleting] = useState<Entry | null>(null);
   const [busy, setBusy] = useState(false);
+  const [range, setRange] = useState<EntryRange>(DEFAULT_ENTRY_RANGE);
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++seq.current;
     try {
-      const from = new Date(Date.now() - RECENT_DAYS * 86400000).toISOString();
-      const r = await api.listEntries({ from });
+      const r = await api.listEntries({ from: rangeFrom(range) });
+      if (mine !== seq.current) return;
       setEntries([...r.entries].sort((a, b) => b.startAt.localeCompare(a.startAt)));
       setError(null);
     } catch (e) {
+      if (mine !== seq.current) return;
       setError(errorMessage(e));
       setEntries((prev) => prev ?? []);
     }
-  }, []);
+  }, [range]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { setVisible(PAGE_SIZE); }, [range]);
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -48,12 +55,20 @@ export function EntriesScreen() {
 
   return (
     <section aria-labelledby="entries-h">
-      <h1 id="entries-h" className="screen-title">Recent entries</h1>
+      <div className="report-top">
+        <h1 id="entries-h" className="screen-title">Entries</h1>
+        <div className="field range-field">
+          <label htmlFor="entries-range">Show</label>
+          <select id="entries-range" value={range} onChange={(e) => { setEntries(null); setRange(e.target.value as EntryRange); }}>
+            {ENTRY_RANGES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </select>
+        </div>
+      </div>
       {error && <Banner kind="error" onRetry={() => void load()}>{error}</Banner>}
       {entries === null && <Loading label="Loading entries" />}
-      {entries?.length === 0 && !error && <p className="empty card">No entries in the last {RECENT_DAYS} days. Start the timer or add one manually.</p>}
+      {entries?.length === 0 && !error && <p className="empty card">{emptyRangeText(range)} Start the timer or add one manually.</p>}
       <ul className="entry-list">
-        {entries?.map((en) => {
+        {entries?.slice(0, visible).map((en) => {
           const billed = en.status === 'billed';
           return (
             <li key={en.id} className="card entry">
@@ -79,6 +94,14 @@ export function EntriesScreen() {
           );
         })}
       </ul>
+      {entries && entries.length > 0 && (
+        <div className="list-foot">
+          <p className="muted small" aria-live="polite">Showing {Math.min(visible, entries.length)} of {entries.length} entries</p>
+          {entries.length > visible && (
+            <button type="button" className="btn" onClick={() => setVisible((n) => n + PAGE_SIZE)}>Load more</button>
+          )}
+        </div>
+      )}
 
       {editing && (
         <Dialog title="Edit entry" onClose={() => setEditing(null)} actions={null}>

@@ -90,7 +90,6 @@ test.describe('manual entry', () => {
   test('non-billable entry needs no rate', async ({ page }) => {
     await page.goto('/#/manual');
     await fillNames(page, 'Zeta', 'P', 'Admin');
-    await combo(page, 'Task').press('Escape'); // close the suggestion popup that covers the toggle
     await page.getByRole('switch', { name: 'Billable' }).click();
     await expect(page.getByLabel('Hourly rate for this task')).toHaveCount(0);
     await page.getByLabel('Start').fill('10:00');

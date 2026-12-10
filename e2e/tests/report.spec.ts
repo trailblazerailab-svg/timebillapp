@@ -47,8 +47,11 @@ test.describe('report', () => {
     await expect(page.locator('.period-label')).toHaveText('December 2026');
     await expect(stat(page, 'Hours')).toHaveText('28h 20m');
 
-    // Month navigation anchors on the 1st (Tue 1 Dec), so Weekly then shows the week containing it.
+    // Paging months keeps the day (today, 11 Dec, in the current month), so Weekly shows today's week.
     await page.getByRole('radio', { name: 'Weekly' }).click();
+    await expect(page.locator('.period-label')).toHaveText('Mon 7 Dec to Sun 13 Dec 2026');
+    await expectTotals(page, SEED_TOTALS);
+    await page.getByRole('button', { name: 'Previous period' }).click();
     await expect(page.locator('.period-label')).toHaveText('Mon 30 Nov to Sun 6 Dec 2026');
     await expectTotals(page, { hours: '1h', revenue: '$75.00', billed: '$0.00', unbilled: '$75.00' });
     await page.getByRole('button', { name: 'Next period' }).click();

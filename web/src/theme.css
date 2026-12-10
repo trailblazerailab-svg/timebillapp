@@ -14,6 +14,13 @@
   --danger-soft: #f6e3e3;
   --ok: #2d7a5a;
   --ok-soft: #dff1e9;
+  /* Filled surfaces (selected segment, primary button, switch) and the text drawn on them. */
+  --fill: #1f5f82;
+  --on-fill: #ffffff;
+  --input-bg: #ffffff;
+  --knob: #ffffff;
+  --backdrop: rgba(15, 30, 40, 0.45);
+  color-scheme: light;
 
   --border: 0.5px solid var(--frost);
   --radius-s: 10px;
@@ -26,4 +33,30 @@
   --space-5: 24px;
   --tap: 44px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Dark glacier: follows the system setting (no manual toggle). Screen only, so printing stays light. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1a23;
+    --card: #15252f;
+    --ink: #e4f0f7;
+    --muted: #9db4c2;
+    --accent: #5eaed6;
+    --deep: #8cc4de;
+    --frost: #2c4655;
+    --soft: #1f3644;
+    --light-accent: #4f94b3;
+    --device-dark: #07111a;
+    --danger: #ff9b9b;
+    --danger-soft: #3a1f24;
+    --ok: #7fd4aa;
+    --ok-soft: #16352a;
+    --fill: #2d7aa3;
+    --on-fill: #ffffff;
+    --input-bg: #0e1a23;
+    --knob: #f2f8fb;
+    --backdrop: rgba(2, 8, 12, 0.65);
+    color-scheme: dark;
+  }
 }

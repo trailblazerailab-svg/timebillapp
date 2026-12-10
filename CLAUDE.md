@@ -14,8 +14,8 @@ Node.js is not on the Bash PATH by default here: `export PATH="$PATH:/c/Program 
 - `npm run dev`: server on :3001 and Vite on :5173 (proxies `/api`)
 - `npm run build` then `npm start`: server serves `web/dist` and `/api`
 - `npm run seed -w server`: sample data (`-- --reset` wipes first). DB file is `server/data/timebill.db` (override with `TIMEBILL_DB`; `PORT` sets the port)
-- `npm test`: server and web Vitest suites. One suite: `npm test -w server` or `npm test -w web`. One file or test: `npx vitest run <file> -t "<name>"` from inside that workspace
-- `npm run test:e2e`: Playwright against system Edge (`channel: 'msedge'`, no browser download), builds web first
+- `npm test`: server (59) and web (79) Vitest suites. One suite: `npm test -w server` or `npm test -w web`. One file or test: `npx vitest run <file> -t "<name>"` from inside that workspace
+- `npm run test:e2e`: Playwright (49 tests) against system Edge (`channel: 'msedge'`, no browser download), builds web first
 - Type-check: `npx tsc -p server --noEmit` and `npx tsc -p web --noEmit`
 
 ## Architecture
@@ -35,4 +35,6 @@ Rules worth knowing before changing behaviour:
 
 ## Known gaps
 
-No overlap check on manual entries, no PWA manifest or service worker, light theme only, no UI link for the database backup (`/api/export/db`), the Entries screen shows only the last 60 days, and switching to Weekly after paging months shows the week containing the 1st. The "Add as new task" popup on the Manual screen stays open until Escape or a click away.
+None open from the first build. Remaining limits: no CSV export, database restore is manual, light-theme muted text (`#68808f`) is slightly under AA contrast, no manual theme toggle, and mobile needs a reachable server later (PLAN.md section 7).
+
+Other behaviour to keep in mind: manual entries that overlap any other entry get 409 `CONFLICT` (timer stop is never blocked), the service worker only registers in production builds and never caches `/api`, and the UI follows `prefers-color-scheme` (print stays light).

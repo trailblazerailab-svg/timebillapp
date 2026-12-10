@@ -40,7 +40,13 @@ describe('ComboBox', () => {
     expect(screen.getByText('New client. It will be saved to your list.')).toBeInTheDocument();
     await user.clear(input);
     await user.type(input, 'Zeta');
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Add "Zeta" as new client']);
+    // Nothing matches: no popup while typing (it would cover the fields below); the inline hint says it is new.
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('New client. It will be saved to your list.')).toBeInTheDocument();
+    // The chevron still offers the explicit add row.
+    await user.click(screen.getByRole('button', { name: /show client list/i }));
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Acme', 'Globex', 'Add "Zeta" as new client']);
   });
 
   it('shows no hint or add row for an existing value (case-insensitive)', async () => {
@@ -55,6 +61,7 @@ describe('ComboBox', () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.type(screen.getByRole('combobox'), 'Zeta');
+    await user.click(screen.getByRole('button', { name: /show client list/i }));
     await user.click(screen.getByRole('option', { name: 'Add "Zeta" as new client' }));
     expect(screen.getByRole('combobox')).toHaveValue('Zeta');
     expect(screen.getByText('New client. It will be saved to your list.')).toBeInTheDocument();
@@ -86,5 +93,43 @@ describe('ComboBox', () => {
     expect(input).toHaveAttribute('aria-expanded', 'true');
     await user.keyboard('{Escape}');
     expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  describe('closing the popup', () => {
+    const typeMatch = async () => {
+      const user = userEvent.setup();
+      render(<><Harness /><button type="button">Next field</button></>);
+      const input = screen.getByRole('combobox');
+      await user.type(input, 'glo');
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+      return { user, input };
+    };
+    it('closes on Tab', async () => {
+      const { user, input } = await typeMatch();
+      await user.keyboard('{Tab}');
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.getByRole('button', { name: 'Next field' })).toHaveFocus();
+    });
+    it('closes when focus moves elsewhere', async () => {
+      const { user } = await typeMatch();
+      await user.click(screen.getByRole('button', { name: 'Next field' }));
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    });
+    it('closes after Enter and keeps the typed text', async () => {
+      const { user, input } = await typeMatch();
+      await user.keyboard('{Enter}');
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(input).toHaveValue('glo');
+    });
+    it('closes after Enter when only the hint is showing', async () => {
+      const user = userEvent.setup();
+      render(<Harness />);
+      const input = screen.getByRole('combobox');
+      await user.type(input, 'Zeta{Enter}');
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+    });
   });
 });

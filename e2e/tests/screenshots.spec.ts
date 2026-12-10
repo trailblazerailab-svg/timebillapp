@@ -18,8 +18,8 @@ for (const s of sizes) {
 
     await page.goto('/#/manual');
     await fillNames(page, 'Northwind Studio', 'Website Redesign', 'Design', '85');
-    await page.getByLabel('Start').fill('09:00');
-    await page.getByLabel('End').fill('10:30');
+    await page.getByLabel('Start').fill('06:00');
+    await page.getByLabel('End').fill('07:30');
     await page.getByRole('button', { name: 'Show task list' }).click();
     await shot('manual-dropdown');
     await page.keyboard.press('Escape');

@@ -118,4 +118,25 @@ describe('ManualScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Entry overlaps another entry');
   });
+
+  it('shows a 409 CONFLICT overlap message next to the time fields, not as a generic banner', async () => {
+    const message = 'Overlaps entry #7 (Acme / Website / Design, 09:00-10:00 UTC on 2026-12-11)';
+    installFetch({ 'POST /api/entries': apiError(409, 'CONFLICT', message) });
+    const user = userEvent.setup();
+    renderApp(<ManualScreen />);
+    await user.type(screen.getByRole('combobox', { name: 'Client' }), 'Acme');
+    await user.type(screen.getByRole('combobox', { name: 'Project' }), 'Website');
+    await user.type(screen.getByRole('combobox', { name: 'Task' }), 'Design');
+    setTimes('09:30', '10:30');
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('These times overlap another entry, so nothing was saved.');
+    expect(alert).toHaveTextContent(message);
+    expect(alert).not.toHaveClass('banner');
+    expect(screen.getByLabelText('Start')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Start')).toHaveAccessibleDescription(/overlap another entry/);
+    expect(screen.queryByText(/Entry saved/)).not.toBeInTheDocument();
+    // Typed values are kept so the user can fix the times, and the next save clears the message.
+    expect(screen.getByLabelText('Start')).toHaveValue('09:30');
+  });
 });

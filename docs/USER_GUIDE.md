@@ -1,6 +1,6 @@
 # TimeBill user guide
 
-TimeBill tracks the time you spend for clients, shows you what you have earned, and turns unbilled time into invoices. Everything is stored on your own computer. Use the four tabs at the top: Timer, Manual entry, Entries and Report.
+TimeBill tracks the time you spend for clients, shows you what you have earned, and turns unbilled time into invoices. Everything is stored on your own computer. Use the four tabs at the top: Timer, Manual entry, Entries and Report. A Download backup link sits at the bottom of every screen. The app follows your system's light or dark setting.
 
 ## Tracking time with the timer
 
@@ -26,11 +26,13 @@ Break time is not billed or counted as hours: when you stop, the breaks that hav
 
 Use Manual entry when you did not use the timer. Fill in the same Client, Project, Task and Billable fields, then the date, start time and end time. The duration and billable amount update as you type. End must be after start. Press Save entry. There is no break field; the duration is simply end minus start.
 
+Two entries cannot cover the same time. If your times overlap another entry, nothing is saved and a message under the time fields names the entry that clashes (its client, project, task, times and date; the times in the message are UTC). Change the date, start or end so the entry sits before or after that one, or edit or delete the other entry first. Entries that only touch, one ending when the next starts, are fine. Billed entries count too. The timer is the exception: Stop and save always keeps what you tracked, even if it overlaps something.
+
 ## Choosing or typing names
 
-Client, Project and Task are combo boxes. Click the arrow to see your saved names, or start typing to narrow the list.
+Client, Project and Task are combo boxes. Click the arrow to see your saved names, or start typing to narrow the list. While you type, the list shows only when something matches. Press Tab or Enter, press Escape, or click elsewhere to close it.
 
-- Pick a name from the list, or type a new one. A new name shows "New client (or project, task). It will be saved to your list." and appears in the lists from then on.
+- Pick a name from the list, or type a new one. A new name shows "New client (or project, task). It will be saved to your list." under the field, with no popup, and appears in the lists from then on.
 - Lists are narrowed. Projects show only the chosen client's projects, and tasks only the chosen project's tasks. A new client or project has an empty list below it, so type the next name.
 - Names ignore capitalisation: typing "northwind studio" uses the saved "Northwind Studio".
 - Picking an existing task fills in its saved rate and billable setting. If you type a different rate, the task's rate is updated for future time.
@@ -43,7 +45,7 @@ A billable task needs a rate. Once any time on a task has been invoiced, you can
 
 ## Entries: edit and delete
 
-The Entries tab lists your last 60 days, newest first, with duration and amount. Use Edit to change the names, billable setting, rate, date or times, and Delete (after confirming) to remove an entry.
+The Entries tab lists entries newest first, with duration and amount. The Show menu sets how far back to look: Last 30 days, Last 60 days (the default), Last 6 months or All time. Long lists show 100 at a time; press Load more for the next 100. Use Edit to change the names, billable setting, rate, date or times, and Delete (after confirming) to remove an entry. If an edit would overlap another entry you see the same overlap message as on the Manual tab, and the entry is unchanged.
 
 Billed entries show a Billed badge and are read-only: they cannot be edited or deleted.
 
@@ -51,7 +53,7 @@ Billed entries show a Billed badge and are read-only: they cannot be edited or d
 
 Open the Report tab.
 
-- Weekly or Monthly switches the period. Weeks run Monday to Sunday. The arrows move to the previous or next period. Times are grouped by your local time zone, and an entry belongs to the period in which it started.
+- Weekly or Monthly switches the period. Weeks run Monday to Sunday. The arrows move to the previous or next period. Paging months keeps the same day of the month, so switching to Weekly afterwards shows the week containing that day (back in the current month it is today's week). Times are grouped by your local time zone, and an entry belongs to the period in which it started.
 - Four cards show Hours, Revenue, Billed and Unbilled for the period and filters.
 - Below, each client shows its hours and revenue, with its projects listed underneath. Turn on Show task detail to see tasks under each project; non-billable tasks are marked and show no revenue.
 - Filters (a side panel on wide screens, a sheet behind the Filters button on a phone) work like a pivot table. Tick or clear a client to select or clear all its projects; a client with only some projects ticked shows a partly ticked box. Select all and Clear are shortcuts.
@@ -73,4 +75,14 @@ Print is on the Report tab and on each invoice page. It opens your browser's pri
 
 ## Backup
 
-Your data is one database file on the computer that runs TimeBill (`server/data/timebill.db` when started with npm). To download a backup, open `/api/export/db` on the app's address, for example `http://localhost:5173/api/export/db`. Your browser saves `timebill-backup-<date>.db`. Keep copies somewhere safe. To restore, stop the app and replace the database file with the backup.
+Your data is one database file on the computer that runs TimeBill (`server/data/timebill.db` when started with npm). To download a backup, press Download backup at the bottom of any screen. Your browser saves `timebill-backup-<date>.db`. Keep copies somewhere safe. To restore, stop the app and replace the database file with the backup; there is no restore button.
+
+## Installing the app
+
+When TimeBill is run with `npm start` (the built app), your browser can install it like an app, with its own window and icon. In Edge or Chrome, use the install icon at the right of the address bar, or the browser menu (Apps, Install this site as an app). On a phone, use the browser's Add to Home screen. Installing needs a secure address: http://localhost works, but another computer's plain http address usually does not offer installation. It is not available in the development server (`npm run dev`).
+
+An installed or open TimeBill still needs the server running on your computer. If the server cannot be reached, the app screen still opens, or an "offline" page appears, but nothing can be loaded or saved until the server is back. Your data is never cached in the browser.
+
+## Dark mode
+
+TimeBill switches between its light and dark colours to match your system setting (Windows or macOS appearance, or the phone's). There is no switch inside the app. Printing and Save as PDF always use the light colours.

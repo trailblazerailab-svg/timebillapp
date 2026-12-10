@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReportResponse } from '@timebill/shared';
 import { apiError, installFetch, renderApp } from '../test/fetchMock';
+import { formatYmd, shiftAnchor } from '../lib/period';
 import { ReportScreen } from './ReportScreen';
 
 const REPORT: ReportResponse = {
@@ -37,6 +38,25 @@ describe('ReportScreen', () => {
     const globex = screen.getByRole('article', { name: 'Client Globex' });
     expect(within(globex).getByText('All billed')).toBeInTheDocument();
     expect(within(globex).queryByRole('button', { name: /Generate invoice/ })).not.toBeInTheDocument();
+  });
+
+  it('Weekly after paging months shows the week of the same day-of-month, and of today when back in this month', async () => {
+    const calls = installFetch({ 'GET /api/reports': REPORT });
+    const user = userEvent.setup();
+    renderApp(<ReportScreen />);
+    await screen.findByText(REPORT.label);
+    const last = () => calls.filter((c) => c.path === '/api/reports').at(-1)!;
+    const today = formatYmd(new Date());
+    await user.click(screen.getByRole('radio', { name: 'Monthly' }));
+    await user.click(screen.getByRole('button', { name: 'Previous period' }));
+    await user.click(screen.getByRole('radio', { name: 'Weekly' }));
+    await waitFor(() => expect(last().query.get('period')).toBe('week'));
+    expect(last().query.get('date')).toBe(shiftAnchor('month', today, -1, today));
+    await user.click(screen.getByRole('radio', { name: 'Monthly' }));
+    await user.click(screen.getByRole('button', { name: 'Next period' }));
+    await user.click(screen.getByRole('radio', { name: 'Weekly' }));
+    await waitFor(() => expect(last().query.get('period')).toBe('week'));
+    expect(last().query.get('date')).toBe(today);
   });
 
   it('sends tz, period and anchor, and refetches on period, filter and status changes', async () => {

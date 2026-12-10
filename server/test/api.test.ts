@@ -45,8 +45,8 @@ describe('names, rates and lookups', () => {
   });
   it('same task name under different projects/clients is separate', async () => {
     await addEntry(c, '2026-12-07T09:00:00Z', '2026-12-07T10:00:00Z');
-    await addEntry(c, '2026-12-07T09:00:00Z', '2026-12-07T10:00:00Z', { project: 'Other' });
-    await addEntry(c, '2026-12-07T09:00:00Z', '2026-12-07T10:00:00Z', { client: 'Beta' });
+    await addEntry(c, '2026-12-07T10:00:00Z', '2026-12-07T11:00:00Z', { project: 'Other' });
+    await addEntry(c, '2026-12-07T11:00:00Z', '2026-12-07T12:00:00Z', { client: 'Beta' });
     const { clients } = (await c.req('GET', '/api/lookups')).body;
     expect(clients.map((x: any) => x.name)).toEqual(['Acme', 'Beta']);
     expect(clients[0].projects.map((p: any) => p.name)).toEqual(['Other', 'Site']);
