@@ -1,0 +1,29 @@
+/* Glacier palette: the single place for colours, radii and spacing. */
+:root {
+  --bg: #eaf3f8;
+  --card: #f8fcfe;
+  --ink: #1b2d3a;
+  --muted: #68808f;
+  --accent: #2f7fa8;
+  --deep: #1f5f82;
+  --frost: #cde0ea;
+  --soft: #dceBf3;
+  --light-accent: #8fc3d6;
+  --device-dark: #0f1e28;
+  --danger: #a33a3a;
+  --danger-soft: #f6e3e3;
+  --ok: #2d7a5a;
+  --ok-soft: #dff1e9;
+
+  --border: 0.5px solid var(--frost);
+  --radius-s: 10px;
+  --radius-m: 12px;
+  --radius-l: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --tap: 44px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

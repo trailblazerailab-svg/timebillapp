@@ -1,0 +1,55 @@
+App: Freelance Time & Billing Tracker
+Features:
+1. There is a Start and Stop a Timer.
+2. User has input field to indicate the 4 input fields: Client Name, Specific project name, Task name, and whether the task is billable or not.
+3. The input field allows the user to either select from existing drop down list of client name, project name and task name that has been previous entered before.
+4. If any of the entry is new, the user is allow free text input.
+5. If the entry is tagged billable or non-billable, there is an additional field to input the per-project task hourly rate.
+6. For the timer, it would be similar to Microsoft Windows built in Focus app, where user can define the intended duration of time to commit into executing the specific task.
+7. There is option to automatically split the intended duration into segments of time with work and break time much like Pomodoro timer.
+8. User are free to define the work duration and break duration.
+9. When the user start the timer, the specific start date and time is recorded, along with the client name, project name and task name. When the user pause or stop the timer, the stop date and time is recorded.
+10. User also have the option not to use the timer and instead perform a manual entry. By clicking a "Manual Entry" button, instead of showing the timer, the user will be presented with manual input field. Similarly, the input field allows the user to either select from existing drop down list of client name, project name and task name that has been previous entered before.
+11. The App has a web front.
+12. Entries tracked via timer or manually entered will be save in a persistent store either in columnar csv or excel format or in a database format where appropriate.
+13. User can click on an option to generate report, which will then trigger a report dashboard screen.
+14. The dashboard screen allows the user to select the report format, including options to select weekly or monthly views; the hours spend by client and project name and optional task details. User has option to select the report with check boxes and filters for client name and project, much like excel pivot tables.
+15. Based on the start/stop time tracked through the timer or manual input, the report can calculate the time spend on the client, project and task. The billable revenue is calculated based on the billable rate.
+16. User has the ability to tag the project and tasks as already billed or unbilled, and the report will automatically adjust and display the amount that has been billed and outstanding amount sitting unbilled.
+17. At the end of a period, the user can click on a button to generate an invoice from all unbilled entries for a client and mark them as invoiced.
+
+Design Decisions:
+18. Hourly rate location: The hourly rate is stored on the task record (per-project task rate), not copied onto each entry. The rate field on the entry form creates or updates the task's rate. Revenue for unbilled entries is calculated from the task's current rate.
+19. Rate snapshot on invoice: When an invoice is generated, the rate in effect is snapshotted onto the invoice and its billed entries, so later rate changes never alter past invoices or billed amounts in reports.
+20. Duration: Duration is always derived and never stored independently. Duration = stop time minus start time, minus break time when the Pomodoro option is used. Break segments are recorded for Pomodoro timer entries.
+21. Manual entries: Manual entries do not include break time. Their duration is simply stop time minus start time.
+22. Billing state: "Billed" and "invoiced" are the same state. Each entry is either unbilled or billed/invoiced. Generating an invoice (feature 17) marks the entries as billed, and the reports (feature 16) read this same flag.
+
+Dashboard Addition:
+23. The report dashboard has a "Print" button that prints the current report view to PDF.
+
+Technical Stack:
+24. Users: Single user, runs locally, no login.
+25. Persistent store: SQLite database file (satisfies feature 12). A CSV export can be added later.
+26. Backend: Node.js with TypeScript, Fastify and better-sqlite3.
+27. Frontend: React with Vite and TypeScript.
+28. Tests: Vitest for unit and API tests, Playwright for a few end-to-end flows.
+
+Defaults:
+29. Timezone: Dates and times are stored in UTC and displayed in local time. Weeks and months are grouped by local time, and weeks start on Monday.
+30. Currency: A single currency, set by a configuration value.
+31. Invoice output: An on-screen invoice page with a print stylesheet, which can also be printed to PDF.
+32. Billable flag: A task's billable flag cannot be changed once any of its entries is billed.
+
+Entry Form Behavior:
+33. Narrowed dropdown lists: In the client, project and task fields, project options show only the projects under the chosen client, and task options show only the tasks under the chosen project. A new client or project therefore has an empty list below it, and the user types a new value.
+34. Existing task rate: Picking an existing task fills in its stored hourly rate. A new task uses the rate the user enters, which is saved on the task record.
+35. New value hint: When a typed client, project or task is not in the list, the field shows a hint that it is new and will be saved to the list.
+
+Dashboard Behavior (from approved mockup):
+36. Status filter: The dashboard has an All / Billed / Unbilled status filter. The totals and the rows shown update to match.
+37. Task detail toggle: A "Show task detail" toggle adds task rows under each project. Non-billable tasks are shown with zero revenue and marked non-billable.
+38. Summary cards: The dashboard shows four totals for the selected period and filters: hours, revenue, billed amount and unbilled amount.
+39. Per-client invoice button: Each client row on the report has a "Generate invoice" button. It invoices that client's unbilled entries within the period and filters shown, and marks them billed (same status as invoiced). When a client has no unbilled entries, the row shows "All billed" instead of the button.
+40. Pivot-style filters: Client checkboxes select or clear all of that client's projects, and show a partly ticked state when only some of its projects are selected. Select all and Clear shortcuts are provided.
+41. Invoice scope: Item 39 supersedes the scope in feature 17. Generating an invoice covers only the client's unbilled entries within the period and filters shown on the dashboard. Unbilled entries outside that period stay unbilled until a later invoice.
