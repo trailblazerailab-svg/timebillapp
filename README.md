@@ -114,3 +114,7 @@ A phone cannot reach a SQLite file on a laptop, so the backend must become reach
 - Offline, only the app shell loads; every action needs the server, and API data is never cached.
 - The dark theme follows the system setting; there is no manual theme toggle. In the light theme the muted grey text is about 3.7:1 against the page background, below the 4.5:1 AA target for small text.
 - No CSV export.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
