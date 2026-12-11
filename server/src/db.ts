@@ -85,7 +85,10 @@ const MIGRATIONS: string[] = [
   `,
 ];
 
-export function openDb(file: string = process.env.TIMEBILL_DB || 'data/timebill.db'): Db {
+/** On Vercel only /tmp is writable (and it is not persistent). */
+export const DEFAULT_DB_FILE = process.env.VERCEL ? '/tmp/timebill.db' : 'data/timebill.db';
+
+export function openDb(file: string = process.env.TIMEBILL_DB || DEFAULT_DB_FILE): Db {
   if (file !== ':memory:') {
     fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   }
