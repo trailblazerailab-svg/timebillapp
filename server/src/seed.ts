@@ -3,12 +3,12 @@
  *   npm run seed -w server            (refuses if the database already has data)
  *   npm run seed -w server -- --reset (wipes all data first)
  */
-import { openDb, get, tx, type Db } from './db';
-import { loadConfig } from './config';
-import { resolveTask } from './services/catalog';
-import { insertEntry } from './services/entries';
-import { createInvoice } from './services/invoices';
-import { pomodoroBreakSpans } from './lib/timer';
+import { openDb, get, tx, type Db } from './db.js';
+import { loadConfig } from './config.js';
+import { resolveTask } from './services/catalog.js';
+import { insertEntry } from './services/entries.js';
+import { createInvoice } from './services/invoices.js';
+import { pomodoroBreakSpans } from './lib/timer.js';
 
 const d = (day: number, hhmm: string) => new Date(`2026-12-${String(day).padStart(2, '0')}T${hhmm}:00.000Z`).toISOString();
 

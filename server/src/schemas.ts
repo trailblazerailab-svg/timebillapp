@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { assertTz, BadPeriodError } from './lib/period';
+import { assertTz, BadPeriodError } from './lib/period.js';
 
 const name = z.string().trim().min(1, 'required').max(200);
 const rate = z.number().finite().min(0).max(1_000_000);

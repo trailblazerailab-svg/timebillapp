@@ -1,10 +1,10 @@
 import type { Invoice, InvoiceLine, InvoicePreview, InvoiceRequest, InvoicesResponse } from '@timebill/shared';
-import { all, get, run, tx, type Db } from '../db';
-import { AppError } from '../errors';
-import { msToMinutes, round2 } from '../lib/money';
-import { periodFor } from '../lib/period';
-import { loadEntryRows } from './entries';
-import { projectFilter } from './reports';
+import { all, get, run, tx, type Db } from '../db.js';
+import { AppError } from '../errors.js';
+import { msToMinutes, round2 } from '../lib/money.js';
+import { periodFor } from '../lib/period.js';
+import { loadEntryRows } from './entries.js';
+import { projectFilter } from './reports.js';
 
 function select(db: Db, req: InvoiceRequest) {
   const client = get<{ id: number; name: string }>(db, 'SELECT id, name FROM client WHERE id = ?', req.clientId);

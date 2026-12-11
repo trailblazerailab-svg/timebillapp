@@ -1,8 +1,8 @@
 import type { ReportClient, ReportProject, ReportQuery, ReportResponse, ReportTask, Totals } from '@timebill/shared';
-import type { Db } from '../db';
-import { msToMinutes, round2 } from '../lib/money';
-import { periodFor } from '../lib/period';
-import { loadEntryRows, type EntryRow } from './entries';
+import type { Db } from '../db.js';
+import { msToMinutes, round2 } from '../lib/money.js';
+import { periodFor } from '../lib/period.js';
+import { loadEntryRows, type EntryRow } from './entries.js';
 
 interface Acc {
   ms: number;

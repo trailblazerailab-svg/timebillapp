@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildApp } from './app';
-import { openDb } from './db';
+import { buildApp } from './app.js';
+import { openDb } from './db.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const db = openDb();

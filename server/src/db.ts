@@ -1,10 +1,9 @@
-import { createRequire } from 'node:module';
 import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Loaded via require: Vite/Vitest do not recognise node:sqlite as a builtin when it is imported.
-const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+// process.getBuiltinModule works in ESM and CJS bundles (no import.meta) and Vite/Vitest do not rewrite it.
+const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
 export type Db = DatabaseSyncType;
 
 const MIGRATIONS: string[] = [

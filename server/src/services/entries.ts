@@ -1,9 +1,9 @@
 import type { BreakSegment, CreateManualEntryRequest, Entry, UpdateEntryRequest } from '@timebill/shared';
-import { all, get, run, tx, type Db } from '../db';
-import { AppError } from '../errors';
-import { durationMs } from '../lib/duration';
-import { amountFor, msToMinutes } from '../lib/money';
-import { resolveTask } from './catalog';
+import { all, get, run, tx, type Db } from '../db.js';
+import { AppError } from '../errors.js';
+import { durationMs } from '../lib/duration.js';
+import { amountFor, msToMinutes } from '../lib/money.js';
+import { resolveTask } from './catalog.js';
 
 export interface EntryRow {
   entry: Entry;

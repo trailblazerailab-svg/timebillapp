@@ -1,9 +1,9 @@
 import type { ActiveTimer, BreakSegment, StartTimerRequest, StopTimerResponse } from '@timebill/shared';
-import { all, get, run, tx, type Db } from '../db';
-import { AppError } from '../errors';
-import { computeTimer, pomodoroBreakSpans } from '../lib/timer';
-import { resolveTask } from './catalog';
-import { getEntry, insertEntry } from './entries';
+import { all, get, run, tx, type Db } from '../db.js';
+import { AppError } from '../errors.js';
+import { computeTimer, pomodoroBreakSpans } from '../lib/timer.js';
+import { resolveTask } from './catalog.js';
+import { getEntry, insertEntry } from './entries.js';
 
 interface TimerRaw {
   task_id: number;

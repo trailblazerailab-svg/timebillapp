@@ -1,6 +1,6 @@
 import type { ClientLookup, EntryFields, LookupsResponse, TaskLookup, UpdateTaskRequest } from '@timebill/shared';
-import { all, get, run, tx, type Db } from '../db';
-import { AppError } from '../errors';
+import { all, get, run, tx, type Db } from '../db.js';
+import { AppError } from '../errors.js';
 
 interface TaskRow {
   id: number;

@@ -1,4 +1,4 @@
-import { msToMinutes } from './money';
+import { msToMinutes } from './money.js';
 
 export interface Span {
   startAt: string;

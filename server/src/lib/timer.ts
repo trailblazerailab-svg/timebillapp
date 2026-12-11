@@ -1,4 +1,4 @@
-import { breakIntervalsUpTo, phaseAt, type PomodoroPlanLike } from './pomodoro';
+import { breakIntervalsUpTo, phaseAt, type PomodoroPlanLike } from './pomodoro.js';
 
 export interface PauseRow {
   startAt: string;

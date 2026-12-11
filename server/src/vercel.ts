@@ -1,5 +1,5 @@
-import { buildApp } from './app';
-import { openDb } from './db';
+import { buildApp } from './app.js';
+import { openDb } from './db.js';
 
 /**
  * Vercel entry point: exports the Fastify instance instead of calling listen().

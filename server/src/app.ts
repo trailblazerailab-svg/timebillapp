@@ -5,16 +5,16 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { ZodError, type ZodTypeAny, type z } from 'zod';
 import type { Config } from '@timebill/shared';
-import type { Db } from './db';
-import { loadConfig } from './config';
-import { AppError } from './errors';
-import { BadPeriodError } from './lib/period';
-import * as S from './schemas';
-import { getLookups, updateTask } from './services/catalog';
-import { createManualEntry, deleteEntry, listEntries, updateEntry } from './services/entries';
-import { createInvoice, getInvoice, listInvoices, previewInvoice } from './services/invoices';
-import { buildReport } from './services/reports';
-import { discardTimer, getTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from './services/timer';
+import type { Db } from './db.js';
+import { loadConfig } from './config.js';
+import { AppError } from './errors.js';
+import { BadPeriodError } from './lib/period.js';
+import * as S from './schemas.js';
+import { getLookups, updateTask } from './services/catalog.js';
+import { createManualEntry, deleteEntry, listEntries, updateEntry } from './services/entries.js';
+import { createInvoice, getInvoice, listInvoices, previewInvoice } from './services/invoices.js';
+import { buildReport } from './services/reports.js';
+import { discardTimer, getTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from './services/timer.js';
 
 export interface AppOptions {
   db: Db;
