@@ -135,3 +135,17 @@ export function buildApp(opts: AppOptions): FastifyInstance {
 
   return app;
 }
+
+// Vercel's Fastify detection loads this file (src/app.*) and needs a default export that is a
+// function or server. Build the real app lazily on the first request so startup cannot crash.
+let vercelApp: Promise<FastifyInstance> | undefined;
+export default async function handler(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
+  vercelApp ??= (async () => {
+    const { openDb } = await import('./db.js');
+    const app = buildApp({ db: openDb(), staticDir: null });
+    await app.ready();
+    return app;
+  })();
+  const app = await vercelApp;
+  app.server.emit('request', req, res);
+}
