@@ -5,7 +5,7 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildApp } from '../server/src/app';
+import { buildApp } from '../server/src/build-app';
 import { openDb } from '../server/src/db';
 import { seed } from '../server/src/seed';
 

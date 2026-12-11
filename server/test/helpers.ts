@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { buildApp } from '../src/app';
+import { buildApp } from '../src/build-app';
 import { openDb, type Db } from '../src/db';
 
 export interface Ctx {

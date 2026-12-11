@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildApp } from './app.js';
+import { buildApp } from './build-app.js';
 import { openDb } from './db.js';
 
 // import.meta.url is empty when the file is bundled as CommonJS (Vercel), so fall back to cwd.
