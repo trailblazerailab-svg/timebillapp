@@ -3,24 +3,16 @@ import { fileURLToPath } from 'node:url';
 import { buildApp } from './build-app.js';
 import { openDb } from './db.js';
 
-// import.meta.url is empty when the file is bundled as CommonJS (Vercel), so fall back to cwd.
-const here = import.meta.url ? path.dirname(fileURLToPath(import.meta.url)) : process.cwd();
-const onVercel = Boolean(process.env.VERCEL);
-const db = openDb();
-// On Vercel the web app is served by its own service, so no static files here.
-const app = buildApp({ db, staticDir: onVercel ? null : path.resolve(here, '../../web/dist') });
+// Local/self-hosted entry. On Vercel the API runs from /api/index.ts instead.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const app = buildApp({ db: openDb(), staticDir: path.resolve(here, '../../web/dist') });
+const port = Number(process.env.PORT || 3001);
+const host = process.env.HOST || '127.0.0.1';
 
-if (!onVercel) {
-  const port = Number(process.env.PORT || 3001);
-  const host = process.env.HOST || '127.0.0.1';
-  app
-    .listen({ port, host })
-    .then(() => console.log(`TimeBill server listening on http://${host}:${port}`))
-    .catch((e) => {
-      console.error(e);
-      process.exit(1);
-    });
-}
-
-// Vercel's Fastify support imports this default export instead of calling listen().
-export default app;
+app
+  .listen({ port, host })
+  .then(() => console.log(`TimeBill server listening on http://${host}:${port}`))
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

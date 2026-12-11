@@ -1,24 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "server": {
-      "root": "server",
-      "framework": "fastify",
-      "entrypoint": "src/vercel.ts"
-    },
-    "web": {
-      "root": "web",
-      "framework": "vite"
-    }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": { "service": "server" }
-    },
-    {
-      "source": "/(.*)",
-      "destination": { "service": "web" }
-    }
-  ]
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [{ "source": "/api/:path*", "destination": "/api" }]
 }
