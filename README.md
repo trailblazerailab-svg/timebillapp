@@ -118,3 +118,5 @@ A phone cannot reach a SQLite file on a laptop, so the backend must become reach
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Deploying to Vercel: see [docs/DEPLOY.md](docs/DEPLOY.md).
